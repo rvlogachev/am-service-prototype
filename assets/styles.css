@@ -10,6 +10,7 @@
   --accent:        #F2A300;   /* основной акцент: индустриальный янтарь */
   --accent-600:    #D98E00;   /* hover акцента */
   --accent-soft:   #FFF4DD;   /* светлая подложка акцента */
+  --accent-bright: #FFC21A;   /* яркий акцент для номеров блоков */
 
   /* --- Нейтральная промышленная палитра --- */
   --ink:           #14181F;   /* почти чёрный графит — заголовки, тёмные секции */
@@ -107,7 +108,9 @@ strong { color: var(--ink); font-weight: 700; }
 /* Фиксируем весь блок шапки целиком — он остаётся сверху при прокрутке и
    корректно резервирует место (без наложения на hero). Без backdrop-filter,
    иначе он стал бы контейнером для fixed-меню и схлопывал его. */
-#site-header { position: sticky; top: 0; z-index: 50; }
+/* Весь блок шапки sticky, но с top:-42px (высота верхней полосы):
+   при прокрутке тёмная полоса уезжает вверх, а меню с логотипом пиннится к верху. */
+#site-header { position: sticky; top: -42px; z-index: 50; }
 .header { background: var(--white); border-bottom: 1px solid var(--line); transition: box-shadow .2s ease; }
 .header.is-scrolled { box-shadow: 0 10px 28px -16px rgba(20,24,31,.45); }
 .header .container { display: flex; align-items: center; gap: 24px; height: 76px; flex-wrap: nowrap; }
@@ -181,10 +184,14 @@ strong { color: var(--ink); font-weight: 700; }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 
 .service-card {
+  position: relative; /* для растянутой ссылки */
   display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line);
   border-radius: var(--radius); overflow: hidden; transition: .2s ease; height: 100%;
 }
-.service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: transparent; }
+/* Вся карточка кликабельна и ведёт на страницу услуги */
+.service-card__link::before { content: ""; position: absolute; inset: 0; z-index: 2; }
+.service-card { cursor: pointer; }
+.service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
 .service-card .ph { border-radius: 0; min-height: 200px; }
 .service-card__body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
 .service-card h3 { margin-bottom: 10px; }
@@ -196,7 +203,7 @@ strong { color: var(--ink); font-weight: 700; }
 /* ----------------------------- Feature / advantages ----------------------------- */
 .feature { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; height: 100%; }
 .section--ink .feature { background: var(--ink-700); border-color: rgba(255,255,255,.07); }
-.feature__num { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--ink); width: 46px; height: 46px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; margin-bottom: 18px; }
+.feature__num { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--ink); width: 46px; height: 46px; border-radius: 10px; background: var(--accent-bright); box-shadow: 0 0 0 4px rgba(255,194,26,.18); display: grid; place-items: center; margin-bottom: 18px; }
 .feature h3 { font-size: 1.15rem; margin-bottom: 8px; }
 .feature p { font-size: .95rem; }
 .section--ink .feature h3 { color: var(--white); }
@@ -228,7 +235,7 @@ strong { color: var(--ink); font-weight: 700; }
 /* ----------------------------- Process steps ----------------------------- */
 .steps { counter-reset: step; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
 .step { position: relative; padding-top: 56px; }
-.step::before { counter-increment: step; content: "0" counter(step); position: absolute; top: 0; left: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; color: var(--ink); width: 44px; height: 44px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; }
+.step::before { counter-increment: step; content: "0" counter(step); position: absolute; top: 0; left: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; color: var(--ink); width: 44px; height: 44px; border-radius: 10px; background: var(--accent-bright); box-shadow: 0 0 0 4px rgba(255,194,26,.18); display: grid; place-items: center; }
 .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
 .step p { font-size: .9rem; }
 
@@ -247,6 +254,33 @@ strong { color: var(--ink); font-weight: 700; }
 .gallery .span-2c { grid-column: span 2; }
 .gallery .span-2r { grid-row: span 2; }
 .gal-video { width: 100%; height: 320px; object-fit: cover; border-radius: var(--radius); background: #000; display: block; }
+/* Кликабельные плитки галереи открываются в лайтбоксе */
+.gallery .ph, .ph--video { cursor: pointer; }
+
+/* ----------------------------- Lightbox ----------------------------- */
+.lightbox { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(10,12,16,.93); padding: 24px; }
+.lightbox.is-open { display: flex; }
+.lightbox__content { position: relative; max-width: min(1100px, 92vw); max-height: 88vh; display: flex; }
+.lightbox__content img, .lightbox__content video { max-width: 100%; max-height: 88vh; width: auto; height: auto; border-radius: 10px; display: block; background: #000; }
+.lightbox__close { position: absolute; top: 18px; right: 22px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.7rem; line-height: 1; display: grid; place-items: center; transition: .15s; }
+.lightbox__close:hover { background: var(--accent); color: var(--ink); }
+.lightbox__nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 2rem; line-height: 1; display: grid; place-items: center; transition: .15s; }
+.lightbox__nav:hover { background: var(--accent); color: var(--ink); }
+.lightbox__nav--prev { left: 22px; }
+.lightbox__nav--next { right: 22px; }
+@media (max-width: 760px) {
+  .lightbox { padding: 14px; }
+  .lightbox__close { top: 8px; right: 10px; }
+  .lightbox__nav { width: 46px; height: 46px; font-size: 1.6rem; bottom: 14px; top: auto; transform: none; }
+  .lightbox__nav--prev { left: 14px; }
+  .lightbox__nav--next { right: 14px; }
+}
+
+/* ----------------------------- Кнопка «наверх» ----------------------------- */
+.to-top { position: fixed; right: 22px; bottom: 22px; z-index: 90; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 1.4rem; box-shadow: var(--shadow); border: none; cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease, background .15s ease; }
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--accent-600); }
+@media (max-width: 760px) { .to-top { right: 16px; bottom: 16px; width: 46px; height: 46px; } }
 
 /* ----------------------------- Form ----------------------------- */
 .cta-band { background: var(--ink); border-radius: var(--radius); padding: clamp(32px, 5vw, 60px); color: var(--white); display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: start; }
@@ -344,6 +378,7 @@ strong { color: var(--ink); font-weight: 700; }
   .hero__stats { grid-template-columns: 1fr 1fr; margin-top: 24px; }  /* 2 строки по 2 */
 
   /* В мобильной версии оставляем: логотип + название компании + кнопка меню */
+  #site-header { top: 0; }                /* тёмная полоса скрыта — смещение не нужно */
   .header .container { gap: 12px; }
   .logo__txt { display: flex; }          /* показываем название (перебивает скрытие на средних экранах) */
   .logo small { display: none; }          /* подзаголовок прячем, чтобы не теснить */
@@ -358,4 +393,32 @@ strong { color: var(--ink); font-weight: 700; }
   .nav.is-open .nav__mobile a:not(.btn) { font-size: 1.02rem; padding: 12px; border-bottom: 1px solid var(--line); }
   .nav.is-open .nav__mobile .nav__phone { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--ink); border-bottom: none; padding-top: 16px; }
   body.nav-open { overflow: hidden; }     /* блокируем прокрутку фона при открытом меню */
+}
+
+/* ============================================================
+   Визуальные эффекты (наведение, появление, фон)
+   ============================================================ */
+
+/* Подсветка контура карточек при наведении */
+.material-card, .feature, .project-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.material-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+.feature { position: relative; }
+.feature:hover { border-color: var(--accent); transform: translateY(-3px); }
+.section--ink .feature:hover { border-color: var(--accent); }
+.project-card:hover { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+
+/* Плавное появление блоков при прокрутке (классы вешает JS, поэтому без JS контент виден) */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,.61,.36,1); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* Декоративная вращающаяся фигура на фоне тёмных секций */
+.section--ink { position: relative; overflow: hidden; }
+.section--ink > .container { position: relative; z-index: 1; }
+.deco-shape { position: absolute; z-index: 0; pointer-events: none; width: 420px; height: 420px; border: 2px solid rgba(242,163,0,.12); border-radius: 56px; right: -140px; top: -160px; will-change: transform; }
+.deco-shape::after { content: ""; position: absolute; inset: 48px; border: 2px solid rgba(255,255,255,.05); border-radius: 36px; }
+
+@media (max-width: 760px) { .deco-shape { width: 260px; height: 260px; right: -110px; top: -120px; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .deco-shape { display: none; }
 }

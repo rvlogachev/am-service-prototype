@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Замените на ваш реальный домен после публикации:
+Sitemap: https://ВАШ-ДОМЕН.ru/sitemap.xml

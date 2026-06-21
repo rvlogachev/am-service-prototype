@@ -28,8 +28,8 @@ function renderHeader() {
         <span class="t-hide">Работаем по договору · официально</span>
       </div>
       <div class="topbar__meta">
-        <a href="mailto:info@am-servis.ru">info@am-servis.ru</a>
-        <a href="${PHONE_HREF}">${PHONE_DISPLAY}</a>
+        <a href="mailto:info@am-service.ru">info@am-service.ru</a>
+        
       </div>
     </div>
   </div>
@@ -131,19 +131,116 @@ document.addEventListener('DOMContentLoaded', () => {
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
   }
 
-  // Тень у шапки при прокрутке (визуально подчёркивает фиксацию)
-  const header = document.querySelector('.header');
-  if (header) {
-    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+  // Декоративные вращающиеся фигуры на фоне тёмных секций
+  document.querySelectorAll('.section--ink').forEach(sec => {
+    const d = document.createElement('span');
+    d.className = 'deco-shape';
+    sec.insertBefore(d, sec.firstChild);
+  });
+  const decos = document.querySelectorAll('.deco-shape');
+
+  // Плавное появление блоков при попадании в зону видимости
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const revealEls = document.querySelectorAll('.section-head, .service-card, .material-card, .feature, .project-card, .step, .split__media, .gallery .ph');
+    revealEls.forEach(el => el.classList.add('reveal'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => io.observe(el));
   }
+
+  // Кнопка «наверх» (появляется при прокрутке справа внизу)
+  const toTop = document.createElement('button');
+  toTop.className = 'to-top';
+  toTop.setAttribute('aria-label', 'Наверх');
+  toTop.innerHTML = '&#8593;';
+  document.body.appendChild(toTop);
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Тень у шапки при прокрутке + показ кнопки «наверх»
+  const header = document.querySelector('.header');
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (header) header.classList.toggle('is-scrolled', y > 8);
+    toTop.classList.toggle('is-visible', y > 400);
+    // плавно меняем угол фоновых фигур по мере прокрутки
+    const rot = y * 0.03;
+    decos.forEach(d => { d.style.transform = 'rotate(' + rot + 'deg)'; });
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   // Если фото ещё не загружено в assets/img — убираем битую картинку,
   // и остаётся стилизованный плейсхолдер с подписью.
   document.querySelectorAll('.ph > img').forEach(img => {
     img.addEventListener('error', () => img.remove());
   });
+
+  // ---- Лайтбокс с листанием: клик по фото/видео открывает просмотр поверх страницы ----
+  // Список слайдов — все плитки галереи и видео-плитки в порядке на странице.
+  const items = [];
+  document.querySelectorAll('.gallery .ph, .ph--video').forEach(tile => {
+    if (items.some(it => it.tile === tile)) return; // дедуп (плитка может попасть в оба селектора)
+    const video = tile.getAttribute('data-video');
+    let slide = null;
+    if (video) slide = { type: 'video', src: video };
+    else { const img = tile.querySelector('img'); if (img) slide = { type: 'image', src: img.getAttribute('src'), alt: img.getAttribute('alt') || '' }; }
+    if (slide) items.push({ tile, slide });
+  });
+  const slides = items.map(it => it.slide);
+
+  if (slides.length) {
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.innerHTML =
+      '<button class="lightbox__close" aria-label="Закрыть">&times;</button>' +
+      '<button class="lightbox__nav lightbox__nav--prev" aria-label="Назад">&#8249;</button>' +
+      '<button class="lightbox__nav lightbox__nav--next" aria-label="Вперёд">&#8250;</button>' +
+      '<div class="lightbox__content"><div class="lightbox__media"></div></div>';
+    document.body.appendChild(lb);
+    const lbMedia = lb.querySelector('.lightbox__media');
+    const navBtns = lb.querySelectorAll('.lightbox__nav');
+    let current = 0;
+
+    const render = () => {
+      const s = slides[current];
+      lbMedia.innerHTML = s.type === 'video'
+        ? '<video src="' + s.src + '" controls autoplay playsinline></video>'
+        : '<img src="' + s.src + '" alt="' + s.alt + '">';
+    };
+    const openAt = i => {
+      current = i;
+      render();
+      navBtns.forEach(b => b.style.display = slides.length > 1 ? 'grid' : 'none');
+      lb.classList.add('is-open');
+      document.body.classList.add('nav-open');
+    };
+    const closeLb = () => { lb.classList.remove('is-open'); document.body.classList.remove('nav-open'); lbMedia.innerHTML = ''; };
+    const go = step => { current = (current + step + slides.length) % slides.length; render(); };
+
+    lb.querySelector('.lightbox__close').addEventListener('click', closeLb);
+    lb.querySelector('.lightbox__nav--prev').addEventListener('click', e => { e.stopPropagation(); go(-1); });
+    lb.querySelector('.lightbox__nav--next').addEventListener('click', e => { e.stopPropagation(); go(1); });
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lightbox__content')) closeLb(); });
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'ArrowRight') go(1);
+    });
+
+    let sx = null;
+    lb.addEventListener('touchstart', e => { sx = e.changedTouches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      sx = null;
+    }, { passive: true });
+
+    items.forEach((it, i) => it.tile.addEventListener('click', () => openAt(i)));
+  }
 
   // Демо-обработка форм (в прототипе заявка не отправляется)
   document.querySelectorAll('form[data-demo]').forEach(form => {
