@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" role="img" aria-label="АМ Сервис">
+  <rect width="240" height="120" rx="6" fill="#0E0E10"/>
+  <!-- АМ -->
+  <text x="132" y="92" text-anchor="middle"
+        font-family="Manrope, Arial, sans-serif" font-weight="800"
+        font-size="92" letter-spacing="-4" fill="#FFFFFF">АМ</text>
+  <!-- СЕРВИС по диагонали -->
+  <g transform="rotate(-58 60 60)">
+    <text x="60" y="66" text-anchor="middle"
+          font-family="Manrope, Arial, sans-serif" font-weight="800"
+          font-size="20" letter-spacing="1" fill="#FFFFFF">СЕРВИС</text>
+  </g>
+</svg>
