@@ -1,0 +1,9 @@
+# Исключаем из КОНТЕКСТА сборки только то, что не нужно ни для сборки, ни для сайта.
+# ВАЖНО: nginx.conf здесь НЕ указываем — он нужен Dockerfile для COPY.
+.git
+.DS_Store
+**/.DS_Store
+deploy.sh
+deploy.env
+*.mov
+_montage*.jpg

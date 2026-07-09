@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    image: am-service-prototype
+    container_name: am-service-prototype      # уникальное имя — не конфликтует с соседним проектом
+    ports:
+      - "8080:80"                              # сайт доступен на http://<IP>:8080
+    expose:
+      - "80"                                   # для Caddy внутри docker-сети (профиль proxy)
+    restart: unless-stopped
+
+  # HTTPS для домена ooo-am-service.ru. Включается ТОЛЬКО при наличии профиля proxy:
+  #   docker compose --profile proxy up -d
+  # Требует свободных портов 80 и 443 (если их занял другой проект — см. DEPLOY-DOCKER.md).
+  caddy:
+    image: caddy:2-alpine
+    container_name: am-service-prototype-caddy
+    profiles: ["proxy"]
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

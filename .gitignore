@@ -1,0 +1,19 @@
+# --- СЕКРЕТЫ: никогда не коммитить ---
+*.env
+deploy.env
+server2.env
+id_ed25519
+id_ed25519.pub
+ci_deploy_key
+ci_deploy_key.pub
+*.pem
+*.key
+
+# --- системное ---
+.DS_Store
+**/.DS_Store
+
+# --- временное ---
+_montage*.jpg
+*.mov
+*.bak

@@ -1,0 +1,19 @@
+# Caddy — автоматический HTTPS (Let's Encrypt) и реверс-прокси на сайт.
+# Сертификат выпускается сам, как только домен ooo-am-service.ru указывает на этот сервер
+# и порты 80/443 открыты. Продление — автоматическое.
+
+{
+    # E-mail для уведомлений Let's Encrypt (можно заменить на свой).
+    email info@ooo-am-service.ru
+}
+
+# Основной домен → сайт
+ooo-am-service.ru {
+    encode zstd gzip
+    reverse_proxy web:80
+}
+
+# www → редирект на основной адрес
+www.ooo-am-service.ru {
+    redir https://ooo-am-service.ru{uri} permanent
+}
